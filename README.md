@@ -4,6 +4,19 @@ Documentação pessoal, prática e exclusivamente técnica sobre engenharia de
 software. O repositório reúne comandos, conceitos, diagnósticos e soluções para
 situações recorrentes, sempre com exemplos genéricos e reproduzíveis.
 
+## Start here
+
+The guides are in Portuguese. Start with either of these failure scenarios:
+
+- [Diagnose a failed Helm upgrade](docs/kubernetes-openshift/helm-upgrade-falha.md):
+  inspect the release history and cluster events before deciding what to change.
+- [Handle a message delivered twice](docs/mensageria/README.md#exemplo-falha-entre-o-commit-e-o-ack):
+  see why a stock reservation is applied only once, even if the consumer stops
+  before acknowledging the message.
+
+The [notes on AI-assisted engineering](docs/ia-engenharia/README.md) cover what
+to check before using a model's output.
+
 ## Objetivos
 
 - Reduzir o tempo gasto procurando comandos e procedimentos conhecidos.

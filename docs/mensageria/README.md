@@ -22,6 +22,32 @@ Uma estratégia comum:
 5. confirmar a transação;
 6. reconhecer a mensagem conforme a semântica do broker.
 
+### Exemplo: falha entre o commit e o ack
+
+Há 10 unidades disponíveis de um produto. O evento `reserva-42` pede a reserva
+de 2 unidades e mantém o mesmo identificador em todas as entregas.
+
+1. **Primeira entrega:** na mesma transação do banco, o consumidor insere
+   `reserva-42` no registro de eventos processados (com chave única por
+   consumidor e evento) e reduz o estoque disponível de 10 para 8. O commit
+   torna as duas mudanças permanentes.
+2. **Falha antes do ack:** o consumidor para depois do commit, mas antes de
+   confirmar o recebimento ao broker. O estoque já está em 8; para o broker,
+   a entrega continua sem confirmação.
+3. **Reentrega:** o broker entrega `reserva-42` novamente. Ao tentar registrar
+   a chave, o consumidor identifica a duplicata. Não reduz o estoque de novo e
+   envia o ack.
+
+**Estado esperado:** duas entregas, um único registro de `reserva-42` para esse
+consumidor e 8 unidades disponíveis. Se a falha ocorresse *antes* do commit,
+nem a chave nem a baixa de estoque persistiriam; a reentrega poderia aplicar a
+reserva.
+
+Este exemplo descreve um padrão transacional, não a implementação do
+`idempotency-lab`. A garantia vale para a mudança de estoque na mesma transação
+que o registro do evento. Ela não cobre chamadas a serviços externos nem implica
+entrega *exactly-once* de ponta a ponta.
+
 ## Retentativas
 
 Use atraso exponencial com jitter e limite de tentativas. Separe:
